@@ -1,0 +1,33 @@
+import { defineConfig } from "vitest/config";
+
+// npm test runs every project. The API project needs no database server of its own: it starts an
+// in-memory PostgreSQL (PGlite) for the run (see apps/api/test/global-setup.ts).
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        test: {
+          name: "shared",
+          root: "packages/shared",
+          include: ["src/**/*.test.ts"],
+          environment: "node",
+        },
+      },
+      {
+        test: {
+          name: "api",
+          root: "apps/api",
+          include: ["test/**/*.test.ts"],
+          environment: "node",
+          globalSetup: ["test/global-setup.ts"],
+          // One database for the whole run: test files take turns.
+          fileParallelism: false,
+          testTimeout: 60_000,
+          hookTimeout: 240_000,
+        },
+      },
+    ],
+    // Many workers on a busy machine crashed with out-of-memory exits in an earlier project.
+    maxWorkers: 4,
+  },
+});

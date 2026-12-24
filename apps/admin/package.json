@@ -1,0 +1,23 @@
+{
+  "name": "@orbyte/admin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Orbyte admin and till (Next.js), served under the storefront's /admin.",
+  "scripts": {
+    "dev": "next dev -p 3080",
+    "build": "next build",
+    "start": "next start -p 3080",
+    "typecheck": "next typegen && tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@orbyte/shared": "1.0.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
+  }
+}

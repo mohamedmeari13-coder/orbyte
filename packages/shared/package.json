@@ -1,0 +1,17 @@
+{
+  "name": "@orbyte/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Code shared by the API, storefront, admin and POS: locales, money and VAT, permissions, specifications, the PC compatibility engine, search parsing and validators.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,675 @@
+/*
+ * Orbyte storefront base: tokens, type, controls. Design plan: docs/design.md ("the bench").
+ * Light is the grey paper sweep of a product studio; dark is anodised slate. One accent, probe
+ * yellow, for the main action, focus and measurement marks. Category colours are calibration
+ * patches. Everything uses logical properties so Arabic and Hebrew mirror correctly.
+ */
+:root {
+  --sweep: #e4e6e3;
+  --plate: #f7f7f4;
+  --plate-2: #eceeeb;
+  --ink: #24282c;
+  --ink-2: #565c62;
+  --rule: #b9bdb8;
+  --rule-soft: #d3d6d2;
+  --probe: #e9b714;
+  --probe-ink: #24282c;
+  --info: #3f4a94;
+  --ok: #2f7d4a;
+  --bad: #b43c3c;
+  --draw-line: #24282c;
+  --draw-dim: #24282c;
+  --draw-ext: #8a9096;
+  --cat: #505ba6;
+
+  --r-plate: 18px;
+  --r-ctl: 10px;
+  --r-chip: 6px;
+  --wrap: 1320px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --head-h: 68px;
+
+  --t-13: 0.8125rem;
+  --t-14: 0.875rem;
+  --t-16: 1rem;
+  --t-18: 1.125rem;
+  --t-21: 1.3125rem;
+  --t-24: 1.5rem;
+  --t-36: 2.25rem;
+  --t-48: 3rem;
+  --t-72: 4.5rem;
+
+  --font-text: var(--f-archivo), system-ui, sans-serif;
+  --font-head: var(--f-archivo), system-ui, sans-serif;
+  --font-fig: var(--f-archivo), system-ui, sans-serif;
+  --head-stretch: 118%;
+  --head-weight: 720;
+  --lh-text: 1.55;
+  --lh-head: 1.06;
+  color-scheme: light;
+}
+
+html[lang="ar"] {
+  --font-text: var(--f-archivo), var(--f-arabic), system-ui, sans-serif;
+  --font-head: var(--f-archivo), var(--f-kufi), system-ui, sans-serif;
+  --lh-text: 1.75;
+  --lh-head: 1.4;
+  --head-weight: 700;
+}
+html[lang="he"] {
+  --font-text: var(--f-archivo), var(--f-hebrew), system-ui, sans-serif;
+  --font-head: var(--f-archivo), var(--f-hebrew), system-ui, sans-serif;
+  --lh-text: 1.6;
+  --lh-head: 1.15;
+}
+html[data-headline="regular"] {
+  --head-stretch: 100%;
+}
+html[data-headline="condensed"] {
+  --head-stretch: 82%;
+}
+
+html[data-mode="dark"] {
+  --sweep: #1e2328;
+  --plate: #272d33;
+  --plate-2: #2e353c;
+  --ink: #e6e8e4;
+  --ink-2: #a4abb2;
+  --rule: #4b535c;
+  --rule-soft: #353c44;
+  --probe: #f2c230;
+  --info: #a9b0dd;
+  --ok: #6cc78b;
+  --bad: #ec7b7b;
+  --draw-line: #c9ced3;
+  --draw-dim: #e6e8e4;
+  --draw-ext: #7d868f;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-mode="system"] {
+    --sweep: #1e2328;
+    --plate: #272d33;
+    --plate-2: #2e353c;
+    --ink: #e6e8e4;
+    --ink-2: #a4abb2;
+    --rule: #4b535c;
+    --rule-soft: #353c44;
+    --probe: #f2c230;
+    --info: #a9b0dd;
+    --ok: #6cc78b;
+    --bad: #ec7b7b;
+    --draw-line: #c9ced3;
+    --draw-dim: #e6e8e4;
+    --draw-ext: #7d868f;
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-block-start: calc(var(--head-h) + 16px);
+}
+body {
+  margin: 0;
+  background: var(--sweep);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--t-16);
+  line-height: var(--lh-text);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+img,
+svg {
+  display: block;
+  max-inline-size: 100%;
+}
+img {
+  block-size: auto;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-head);
+  font-stretch: var(--head-stretch);
+  font-weight: var(--head-weight);
+  line-height: var(--lh-head);
+  margin: 0;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+/* Lists are layout by default; running text (.prose) brings its markers back. */
+ul,
+ol {
+  list-style: none;
+}
+table {
+  border-collapse: collapse;
+}
+[hidden] {
+  display: none !important;
+}
+main:focus {
+  outline: none;
+}
+
+/* Focus: a dark ring (contrast on every ground) inside a probe-yellow halo. */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--probe);
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+.skip {
+  position: absolute;
+  inset-inline-start: 12px;
+  inset-block-start: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--probe);
+  color: var(--probe-ink);
+  border-radius: var(--r-ctl);
+  font-weight: 600;
+}
+.skip:focus {
+  inset-block-start: 12px;
+}
+
+.wrap {
+  max-inline-size: var(--wrap);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Figures: the readout face, condensed and tabular. */
+.fig,
+.readouts dd,
+.card-figures dd,
+.price-now,
+.price-was,
+.patch-count,
+.dim-text {
+  font-family: var(--font-fig);
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+/* A figure such as "5,000 mAh" takes its direction from its own first letter, so it reads the
+   right way round inside Arabic and Hebrew text. */
+.readouts dd,
+.card-figures dd,
+.cmp-table td,
+.spec-value {
+  unicode-bidi: plaintext;
+}
+.readouts dd,
+.card-figures dd,
+.spec-value {
+  text-align: match-parent;
+}
+[dir="rtl"] .readouts dd,
+[dir="rtl"] .card-figures dd,
+[dir="rtl"] .spec-value {
+  text-align: right;
+}
+.dim-text {
+  fill: var(--ink);
+  font-weight: 560;
+}
+
+/* Buttons and controls */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 46px;
+  padding: 0 20px;
+  border-radius: var(--r-ctl);
+  border: 1px solid transparent;
+  font-weight: 620;
+  font-size: var(--t-16);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-lg {
+  min-block-size: 54px;
+  padding: 0 26px;
+  font-size: var(--t-18);
+}
+.btn-primary {
+  background: var(--probe);
+  color: var(--probe-ink);
+}
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--probe) 88%, #000);
+}
+.btn-ghost {
+  border-color: var(--ink);
+  background: transparent;
+}
+.btn-ghost:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.btn-block {
+  inline-size: 100%;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+  font-size: var(--t-14);
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  border-radius: var(--r-ctl);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-chip);
+  border: 1px solid var(--rule);
+  background: var(--plate);
+  text-decoration: none;
+  font-size: var(--t-14);
+  cursor: pointer;
+}
+.chip:hover,
+.chip[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--sweep);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: var(--t-14);
+  font-weight: 560;
+}
+.field > span {
+  color: var(--ink);
+}
+.field input:not([type="checkbox"], [type="radio"]),
+.field select,
+.field textarea,
+.input {
+  inline-size: 100%;
+  min-block-size: 46px;
+  padding: 10px 14px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--rule);
+  background: var(--plate);
+  font-size: var(--t-16);
+  font-weight: 400;
+}
+.field textarea {
+  min-block-size: 120px;
+  resize: vertical;
+}
+.field input:not([type="checkbox"], [type="radio"]):hover,
+.field select:hover,
+.field textarea:hover {
+  border-color: var(--ink-2);
+}
+.field input:not([type="checkbox"], [type="radio"])[aria-invalid="true"],
+.field select[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+.field-hint {
+  font-weight: 400;
+  color: var(--ink-2);
+  font-size: var(--t-13);
+}
+.field-error,
+.form-error {
+  color: var(--bad);
+  font-size: var(--t-14);
+  font-weight: 560;
+}
+.form-ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: var(--t-14);
+  cursor: pointer;
+}
+.check input {
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--ink);
+  flex: none;
+}
+.hint {
+  color: var(--ink-2);
+  font-size: var(--t-14);
+}
+.empty {
+  padding: 32px 0;
+  color: var(--ink-2);
+  max-inline-size: 40ch;
+}
+
+/* Tags on plates */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-chip);
+  background: var(--plate);
+  border: 1px solid var(--rule);
+  font-size: var(--t-13);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tag-demo {
+  border-style: dashed;
+  color: var(--ink-2);
+}
+.tag-flash {
+  background: var(--probe);
+  border-color: var(--probe);
+  color: var(--probe-ink);
+}
+.tag-ok {
+  color: var(--ok);
+  border-color: currentColor;
+}
+.tag-bad {
+  color: var(--bad);
+  border-color: currentColor;
+}
+
+/* Stock lights */
+.stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-13);
+  color: var(--ink-2);
+}
+.stock::before {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.stock-low::before {
+  background: var(--probe);
+  box-shadow: 0 0 0 1px var(--ink-2);
+}
+.stock-out::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink-2);
+}
+
+/* Rating meter: five segments, filled to the average. */
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-13);
+  color: var(--ink-2);
+}
+.stars-track {
+  position: relative;
+  inline-size: 64px;
+  block-size: 6px;
+  background: repeating-linear-gradient(to right, var(--rule) 0 11.6px, transparent 11.6px 13px);
+}
+[dir="rtl"] .stars-track {
+  background: repeating-linear-gradient(to left, var(--rule) 0 11.6px, transparent 11.6px 13px);
+}
+.stars-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: repeating-linear-gradient(to right, var(--ink) 0 11.6px, transparent 11.6px 13px);
+}
+[dir="rtl"] .stars-fill {
+  background: repeating-linear-gradient(to left, var(--ink) 0 11.6px, transparent 11.6px 13px);
+}
+
+/* Price */
+.price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+.price-now {
+  font-size: var(--t-21);
+  font-weight: 650;
+}
+.price-sm .price-now {
+  font-size: var(--t-18);
+}
+.price-lg .price-now {
+  font-size: var(--t-36);
+}
+.price-was {
+  color: var(--ink-2);
+  font-size: var(--t-14);
+  font-weight: 500;
+}
+.price-save {
+  font-size: var(--t-13);
+  font-weight: 600;
+  color: var(--ok);
+}
+
+/* Readouts: measured figures with their labels underneath. */
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block-start: 1px solid var(--rule);
+}
+.readouts-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.readouts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: 12px 12px 0 0;
+  border-inline-end: 1px solid var(--rule-soft);
+}
+[dir="rtl"] .readouts > div {
+  padding: 12px 0 0 12px;
+}
+.readouts > div:not(:first-child) {
+  padding-inline-start: 12px;
+}
+.readouts > div:last-child {
+  border-inline-end: 0;
+}
+.readouts-4 > div:nth-child(2n) {
+  border-inline-end: 0;
+}
+.readouts dt {
+  font-size: var(--t-13);
+  color: var(--ink-2);
+}
+.readouts dd {
+  font-size: var(--t-24);
+  line-height: 1.1;
+}
+
+/* Device drawings */
+.device-line * {
+  fill: transparent !important;
+  stroke: currentColor !important;
+}
+.device-line .glint {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The dimension lines open like a caliper, once, when the stage first draws. */
+  html:not([data-motion="calm"]) .stage .dims .dl-x,
+  html:not([data-motion="calm"]) .stage .dims .dl-y {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: grow-x 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s both;
+  }
+  html:not([data-motion="calm"]) .stage .dims .dl-y {
+    animation-name: grow-y;
+  }
+  html:not([data-motion="calm"]) .stage .dims .dl-fade,
+  html:not([data-motion="calm"]) .stage .dims .dim-text {
+    animation: appear 0.35s ease 0.85s both;
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Page heads used across catalogue and flow pages */
+.page {
+  padding-block: 32px 72px;
+}
+.page-head {
+  display: grid;
+  gap: 8px;
+  padding-block: 24px 28px;
+}
+.page-title {
+  font-size: clamp(var(--t-36), 4vw, var(--t-48));
+}
+.page-sub {
+  color: var(--ink-2);
+  font-size: var(--t-18);
+  max-inline-size: 60ch;
+}
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--t-14);
+  color: var(--ink-2);
+}
+.crumbs li + li::before {
+  content: "/";
+  margin-inline-end: 6px;
+  color: var(--rule);
+}
+.crumbs a {
+  text-decoration: none;
+}
+.crumbs a:hover {
+  text-decoration: underline;
+}
+
+.panel {
+  background: var(--plate);
+  border-radius: var(--r-plate);
+  padding: clamp(18px, 3vw, 28px);
+}
+.notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--rule);
+  background: var(--plate);
+  font-size: var(--t-14);
+}
+.notice-bad {
+  border-color: var(--bad);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
